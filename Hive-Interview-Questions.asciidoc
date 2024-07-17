@@ -113,7 +113,20 @@ Column-based storage:
 ----
 ----
 7.How to achieve Map Side Join in Hive?
-
+  * If we are talking about two tables then one table should be small enough to fit in memory
+  * If we are talking about more than two tables then one table should be small and all the other tables should be smaller
+  * By default, any table which is less than 25MB is considered to be small table
+  * There is no reducer phase. The entire joining activity will happen at the mapper end.
+  * Best thing about this join is no shuffling and sorting is required. Since reducer is not required.
+  * Backend login about Map Side Join,
+         - Before the MR job is executed, there is local task which is executed
+         - This local task will take the small table and create a hash table for this small table
+         - Once the hash table is created, it will be put on hdfs
+         - From hdfs, this hash table is broadcasted to all the data nodes
+         - When this hash table is copied on the nodes, it will be existing in the local disk of each node. This also called as distributed cache.
+         - Hash table is loaded in memory in each of the node. So from local disk on each node it's loaded in memory.
+         - MR job starts after this.
+   Future Reference: https://data-flair.training/blogs/map-join-in-hive/
 ----
 ----
 8.Will it go to reducer if I'm using Select command in Hive?
