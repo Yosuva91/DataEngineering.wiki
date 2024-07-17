@@ -76,10 +76,6 @@ Column-based storage:
 ----
 ----
 4.Bucketed tables?
-       
-----
-----
-5.Explain about sort merge bucket join?
   * Bucketing divides the data based on hash values. A common hash function for integer column values is the modulo(%) operator.
   * We have to define fixed number of buckets during the table creation.
   * Each bucket is stored as a file.
@@ -87,7 +83,11 @@ Column-based storage:
         SET hive.enforce.bucketing = true;
   * Bucketed tables will create almost equally distributed data file parts.
   Note: If you mentioned 4 buckets then 4 reducers will work.
-  Future Reference: https://data-flair.training/blogs/bucketing-in-hive/
+  Future Reference: https://data-flair.training/blogs/bucketing-in-hive/   
+----
+----
+5.Explain about sort merge bucket join?
+  
 ----
 ----
 6.Explain about Left Outer join?
