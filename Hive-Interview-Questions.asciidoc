@@ -31,9 +31,40 @@
 ----
 ----
 2.File formats Row Vs Column based?
+  Row-based storage: 
+         In row-based storage, data for a single row of a table is stored together in one block or page on disk. This means that all the columns of a 
+given row are stored together, which can make it efficient for operations that need to retrieve an entire row of data at once, such as SELECT queries. However, row-based storage can be less efficient for operations that only need to access a subset of the columns in a table.
+ 
+  Column-based storage: 
+         In column-based storage, each column of a table is stored separately on disk, which means that all the values for a given column are stored together. This can be more efficient for operations that only need to access a subset of the columns in a table, as the database can avoid reading in unnecessary data. Column-based storage can also be more efficient for certain types of queries, such as those that involve aggregations or calculations that only involve one column.
 
-----
-----
+ Pros vs Cons
+        Row-oriented databases and column-oriented databases have their own pros and cons. I listed a few here that can hopefully help you make a decision.
+        Row-based and column-based storage are two different approaches to storing data in a database. Each approach has its own advantages and disadvantages, which can make one more suitable than the other depending on the specific use case. Here are some of the key pros and cons of each approach:
+ Row-based storage:
+   Pros:
+       Best suited for OLTP applications.
+       Works well for transactional workloads where data is frequently updated, as each row is stored contiguously on disk and can be easily updated in-place.
+       Good for accessing entire records, as all columns are stored together in each row.
+       Generally easier to understand and work with for developers and DBAs.
+  Cons:
+       Can be inefficient for analytical workloads where queries only need to access a subset of columns from a large table, as all columns must be read even if only a few are needed.
+       Can lead to I/O inefficiencies if the table contains a large number of columns, as reading an entire row can result in reading many unneeded columns.
+       Can be less efficient for compressing data, as each row may contain many columns with repeated values.
+
+Column-based storage:
+  Pros:
+      Best suited for OLAP application.
+      Efficient for analytical workloads, as queries can be designed to read only the columns needed for the analysis, reducing I/O and improving query performance.
+      Can be more efficient for compressing data, as repeated values in each column can be easily identified and stored more compactly.
+      Good for handling large data sets, as only the needed columns are read, reducing the amount of data read from disk.
+  Cons:
+      Can be less efficient for transactional workloads where data is frequently updated, as each column is stored separately and must be updated in multiple locations.
+      Can be more complex to manage and understand for developers and DBAs, as data is stored across multiple columns.
+      Can be less efficient for accessing entire records, as each column must be read separately and assembled into a row.
+
+     Row-based storage is well-suited for transactional workloads with small to medium-sized tables, while column-based storage is better for analytical workloads with large tables and complex queries that access a subset of columns. 
+
 3.Avro, orc & Parquet?
 
 ----
