@@ -64,7 +64,7 @@ Column-based storage:
       Can be less efficient for accessing entire records, as each column must be read separately and assembled into a row.
 
      Row-based storage is well-suited for transactional workloads with small to medium-sized tables, while column-based storage is better for analytical workloads with large tables and complex queries that access a subset of columns. 
-
+    Reference: https://www.linkedin.com/pulse/day10-data-layout-row-based-vs-column-based-farhan-khan/[file storage] 
 3.Avro, orc & Parquet?
 
 ----
