@@ -84,10 +84,28 @@ Column-based storage:
   * Bucketed tables will create almost equally distributed data file parts.
   Note: If you mentioned 4 buckets then 4 reducers will work.
   Future Reference: https://data-flair.training/blogs/bucketing-in-hive/   
+  Sample Bucket Table:
+      hive> create table emp_bucket(Id int, Name string , Salary float) 
+            clustered by (Id) into 3 buckets 
+            row format delimited fields terminated by ',' ;    
 ----
 ----
 5.Explain about sort merge bucket join?
-  
+    * Can work on 2 big tables
+    * Both the tables should be bucketed on join column
+    * Number of buckets in one table should exactly match number of buckets on another table.
+    * Both the tables should be sorted based on join column
+    * There will be one to one mapping between buckets on both tables and a quick join can be performed as both the buckets have sorted data.
+    * To create bucketed and sorted table, need to set below properties
+       set hive.enforce.bucketing=true;
+       set hive.enforce.sorting=true;
+    *  Sample Sort Merger Bucket table,
+         CREATE table XXX (
+            id int,
+            name string)
+         CLUSTERED BY (id)
+         SORTED BY (id)
+         INTO XXX BUCKETS;
 ----
 ----
 6.Explain about Left Outer join?
