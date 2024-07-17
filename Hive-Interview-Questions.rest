@@ -1,6 +1,33 @@
 ----
 1.How to write a UDF in Hive?
-
+    We can create UDF in hive using java. Please find the steps below for reference.
+    Step1: Create Java function and export it as jar file.
+           Sample Java Code:
+                package udf_example;
+               import org.apache.hadoop.hive.ql.exec.UDF;
+               public class DataStandardization extends UDF {
+               public String evaluate(String input){
+	             if(input==null)
+		         return null;
+	             return(input.toString().toUpperCase());
+               }}
+    Step2: Download and add the necessary jar file. Example: hive-exec-*.*.*.jar
+    Step3: There are temporary and permanent UDF functions.
+           To create Temporary UDF function: 
+                1. Run the below commands in hive terminal
+                       ADD JAR /home/cloudera/udf_example.jar;
+                       create temporary function standardize as 'udf_example.DataStandardization';
+                2. Use below SQL query to call temporary UDF function.
+                       select standardize(name) from table_name;
+                Note:Jar & function is valid only in the current session for temporary function. Will be removed when you close the current session
+           To create Permanent UDF function: 
+                1. Transfer jar to HDFS using below command 
+                        Hadoop fs -put udf_example.jar /user/clodera
+                2. Run below command in HIVE terminal which will create permanent UDF function.
+                       CREATE FUNCTION standardize_permanent as 'udf_example.DataStandardization' using JAR 
+                        'hdfs://localhost:8020/user/clodera/udf_example.jar';
+                3. Use below SQL query to call temporary UDF function.
+                        select standardize_permanent(name) from table_name;
 ----
 ----
 2.File formats Row Vs Column based?
