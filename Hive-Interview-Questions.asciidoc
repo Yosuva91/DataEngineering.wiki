@@ -43,6 +43,7 @@ given row are stored together, which can make it efficient for operations that n
         Row-based and column-based storage are two different approaches to storing data in a database. Each approach has its own advantages and disadvantages, which can make one more suitable than the other depending on the specific use case. Here are some of the key pros and cons of each approach:
  Row-based storage:
    Pros:
+       Faster writes, slower reads. Example File Types: AVRO, CSV, XML & JSON
        Best suited for OLTP applications.
        Works well for transactional workloads where data is frequently updated, as each row is stored contiguously on disk and can be easily updated in-place.
        Good for accessing entire records, as all columns are stored together in each row.
@@ -54,6 +55,7 @@ given row are stored together, which can make it efficient for operations that n
 
 Column-based storage:
   Pros:
+      Slower writes, Efficient reads. Example File Formats: ORC, Parquet
       Best suited for OLAP application.
       Efficient for analytical workloads, as queries can be designed to read only the columns needed for the analysis, reducing I/O and improving query performance.
       Can be more efficient for compressing data, as repeated values in each column can be easily identified and stored more compactly.
