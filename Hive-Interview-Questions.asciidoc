@@ -83,11 +83,11 @@ Column-based storage:
         SET hive.enforce.bucketing = true;
   * Bucketed tables will create almost equally distributed data file parts.
   Note: If you mentioned 4 buckets then 4 reducers will work.
-  Future Reference: https://data-flair.training/blogs/bucketing-in-hive/   
   Sample Bucket Table:
       hive> create table emp_bucket(Id int, Name string , Salary float) 
             clustered by (Id) into 3 buckets 
-            row format delimited fields terminated by ',' ;    
+            row format delimited fields terminated by ',' ;
+ Future Reference: https://data-flair.training/blogs/bucketing-in-hive/    
 ----
 ----
 5.Explain about sort merge bucket join?
@@ -130,11 +130,67 @@ Column-based storage:
 ----
 ----
 8.Will it go to reducer if I'm using Select command in Hive?
+  Take the simple hive query below:
+        -- Describe table;
+        -- This reads data from the hive metastore and is the simplist and fastest query in hive.
 
+        -- select * from table;
+        -- This query needs only read data from HDFS. So far neither requires any map or reduce phases.
+
+        -- select * from table where color in ('RED','WHITE','BLUE')
+        -- This query requires only a map only, there is no reduce phase. There is no aggregation function of any kind. Here we are filtering to collect records that are RED, WHITE, or BLUE.
+
+        -- select count(1) from table;
+        -- This query requires only a reduce phase. No mapping required because we are counting all the records in the table. If we want to count across elements then we will be adding a map phase prior to the reduce phase. See below:
+
+        -- Select color , count(1) as color_count from table group by color;
+        -- This query has an aggregation function and a group by statement. We are counting the number of elements in the table that are RED, WHITE, or BLUE. This counting requires a map and a reduce job.
+        -- Essentially we create a key value pair in the above job. We map records to a key. In this case it will be RED, WHITE, and BLUE. Then a value of one is made. So the key:value is color:1. Then we can sum the value across the key color. This is a map and reduce job.
+
+        -- Now take the same query and an order by clause.
+        -- Select color, count(1) as color_count from table group by color order by colour_count desc;
+        -- This adds another reduce phase and forces a single reducer for the data set to passed through. This is necessary because we want to ensure that global ordering is maintained. Count(distinct color) also forces a single reducer and requires a map and reduce phase.
+        -- As you add complexity to your hive query you in a similar fashion add map and reduce jobs required to obtain the requested results.
+
+        -- If you want to find out how hive will manage a query you can use the explain clause in front of your query.
+        -- Explain select * from table;
+        -- This can give you an idea of how the query is being executed under the hood. It will show you dependencies of stages and to what if any aggregations are resulting in reduce jobs and operators are resulting in map jobs.
+ 
+        -- Note: No of map reduce job depends on no of join is used in the query.
+ Future Reference: https://stackoverflow.com/questions/30908203/can-you-explain-when-and-why-mapreduce-is-invoked-in-hive 
 ----
 ----
 9.Schema on read Vs schema on write?
+      Schema-on-Read and Schema-on-Write are two different approaches to handling data in the context of data processing and analytics.
+      Schema-on-Write:
+      Schema-on-Write is a traditional approach where data is first structured and transformed before being loaded into a data storage system. The structure or schema is defined upfront and data must conform to that schema before it can be ingested. This approach ensures data integrity and consistency, but it can be inflexible and time-consuming, especially when dealing with rapidly changing or unstructured data.
+     In a Schema-on-Write approach, data is first transformed and structured according to a predefined schema. This typically involves extracting, cleaning, and transforming the data before storing it in a structured format like a relational database. The schema defines the structure and data types of the columns in the database table, allowing for efficient storage and retrieval.
 
+     Schema-on-Read:
+     Schema-on-Read is a more flexible approach where data is stored in its raw, unstructured form and the schema is applied at the time of data retrieval or analysis. This means that data can be ingested quickly without the need for upfront schema design. The schema is applied on-the-fly during data query or analysis, allowing for more dynamic and agile data exploration and analysis.
+    In contrast, with Schema-on-Read, data is stored in its raw, unstructured format, often in a data lake or object store. When data needs to be analyzed, a schema is applied dynamically during the query or analysis phase. This allows for more flexibility as the schema can be adjusted or modified based on the specific requirements of the analysis, without the need to transform the underlying data.
+      
+    Why Schema-on-Read vs Schema-on-Write is important
+          Schema-on-Read offers several benefits compared to Schema-on-Write:
+                 *Flexibility: Schema-on-Read allows for agile and exploratory data analysis without the need for upfront data transformation and schema design. This enables faster time-to-insight and the ability to easily adapt to changing business requirements or data formats.
+                 *Cost savings: Storing data in its raw, unstructured form eliminates the need for expensive and time-consuming data transformation processes. This can lead to cost savings in terms of storage space and data processing resources.
+                 *Scalability: Schema-on-Read can handle large volumes of data with varying structures and formats. It allows organizations to ingest and analyze diverse data sources without the need for data modeling or schema modification.
+                 *Real-time analysis: By eliminating the need for upfront schema design and data transformation, Schema-on-Read enables real-time or near real-time analysis of streaming data.
+
+   The most important Schema-on-Read vs Schema-on-Write use cases
+         Schema-on-Read is particularly beneficial in the following scenarios:
+                 *Big data analytics: Analyzing large volumes of diverse and unstructured data, such as log files, sensor data, social media data, or clickstream data.
+                 *Data exploration: Exploring and analyzing data with unknown schemas or evolving data structures.
+                 *Data integration: Integrating data from multiple sources with different schemas or formats without the need for extensive data transformation.
+                 *Machine learning: Schema-on-Read allows data scientists to quickly iterate and experiment with different data sets and features without the overhead of upfront schema design and transformation.
+
+    Other technologies or terms that are closely related to Schema-on-Read vs Schema-on-Write
+            Schema-on-Read and Schema-on-Write are closely related to other concepts and technologies in the data processing and analytics space:
+                 *Data Lake: Schema-on-Read is often associated with data lakes, which are large repositories that store raw, unstructured data from various sources.
+                 *Data Warehouse: Schema-on-Write is more commonly associated with traditional data warehouses, where data is transformed and structured before being loaded for analysis.
+                 *Data Virtualization: Data virtualization platforms, like Dremio, can provide a unified view of data from different sources and allow for schema-on-read capabilities.
+
+Reference: https://www.dremio.com/wiki/schema-on-read-vs-schema-on-write/
 ----
 ----
 10.What are the file formats that you're using in your project?
@@ -142,10 +198,34 @@ Column-based storage:
 ----
 ----
 11.Various hive optimization techniques?
-
+       Strategies for Optimizing Hive Performance
+           Optimizing Hive performance involves several factors, from data design to query structures, to configurations. Here are several techniques you can employ:
+              1.Partitioning
+              2.Bucketing
+              3.Indexing - Indexing in the Hive is present only for ORC file format, as it has a built-in index with it. Refer: https://www.educba.com/indexes-in-hive/
+              4.Vectorization - You must store your data in ORC file format to use vectorized query execution
+              5.Cost-Based Optimization (CBO)
+              6.Compression
+              7.Execution Engines
+ For detailed explanation, refer https://medium.com/illumination/an-exploration-of-hive-optimization-techniques-with-examples-705a3a063394
 ----
 ----
 12.Type of tables in hive?
+      1.Internal/Managed Table
+             *Hive has complete control of data and schema
+             *Both data & schema will be deleted if you drop the table
+             *Hive takes the data file we load to the table to the /database-name/table-name inside our warehouse
+             *Internal table supports TRUNCATE command
+             *Internal tables also have ACID Support
+             *Internal tables also support query result caching means it can store the result of the already executed hive query for subsequent query
+      
+       2.External Table:
+             *Hive doesn't have the full control of data
+             *Deleting external table deletes only the meta data
+             *The External table does not support the TRUNCATE command
+             *No support for ACID transaction property
+             *Doesn’t support query result caching
+Further Reference:https://www.geeksforgeeks.org/difference-between-hive-internal-and-external-tables/
 
 ----
 ----
