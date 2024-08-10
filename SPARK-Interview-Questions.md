@@ -57,6 +57,12 @@ To run on a cluster, the SparkContext connects to a different type of cluster ma
 ### Task
 * A unit of work that will be sent to one executor. 
 
+**Future Reference:** 
+1. https://www.javatpoint.com/apache-spark-architecture
+1. https://www.interviewbit.com/blog/apache-spark-architecture/
+
+***
+
 Let's understand the Spark architecture.
 4. What is RDD ?
 5. How Spark achieves Fault tolorance ?
