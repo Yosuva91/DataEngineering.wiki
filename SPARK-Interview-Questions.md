@@ -1,6 +1,63 @@
-1. What is Spark ?
-2. Difference b/w Spark & MR ?
-3. Explain Architecture of Spark ?
+### 1. What is Spark ?
+* Spark is a general purpose in-memory compute engine.
+* Apache Spark™ is a multi-language engine for executing data engineering, data science, and machine learning on single-node machines or clusters.
+* A plug and play compute engine. Plug it with any storage system(Local storage, HDFS, Amazon S3) and plug it with any resource manager(YARN, MESOS, KUBERNATES).
+* SPARK provides low latency performance because it involves less disk read and write operations hence faster.
+
+***
+
+### 2. Difference b/w Spark & MR ?	             
+![Diff_bw_Spark_MR](https://github.com/user-attachments/assets/084dce69-e6c8-4a7d-ab69-6ef527e25e73)              
+Future Reference: https://www.geeksforgeeks.org/difference-between-mapreduce-and-apache-spark/
+
+***
+
+### 3. Explain Architecture of Spark ?
+**Spark Architecture**
+
+The Spark follows the master-slave architecture. Its cluster consists of a single master and multiple slaves.
+The Spark architecture depends upon two abstractions:
+* Resilient Distributed Dataset (RDD)
+* Directed Acyclic Graph (DAG)
+
+**Resilient Distributed Datasets (RDD)**
+It is a key tool for data computation. It enables you to recheck data in the event of a failure, and it acts as an interface for immutable data. It helps in recomputing data in case of failures, and it is a data structure. There are two methods for modifying RDDs: **<ins>transformations and actions</ins>.**
+The Resilient Distributed Datasets are the group of data items that can be stored in-memory on worker nodes. Here,
+* Resilient: Restore the data on failure.
+* Distributed: Data is distributed among different nodes.
+* Dataset: Group of data.
+
+**Directed Acyclic Graph (DAG)**
+The driver converts the program into a DAG for each job. Since transformations are Lazy, no actual computation has happened but a diagram will be created in the backend. Every time we execute a spark statement an entity to this diagram has been made. This diagram is technically called as DAG. Execution happen when action is encountered before that only entries are made into DAG.
+Let's understand the Spark Architecture.
+![Spark_Architecture](https://github.com/user-attachments/assets/0cfdfd86-67ea-4ea4-82ae-85423535a71e)
+
+### Driver Program
+The Driver Program is a process that runs the main() function of the application and creates the SparkContext object. The purpose of SparkContext is to coordinate the spark applications, running as independent sets of processes on a cluster.
+To run on a cluster, the SparkContext connects to a different type of cluster managers and then perform the following tasks: -
+* It acquires executors on nodes in the cluster.
+* Then, it sends your application code to the executors. Here, the application code can be defined by JAR or Python files passed to the SparkContext.
+* At last, the SparkContext sends tasks to the executors to run.
+
+### Cluster Manager
+* The role of the cluster manager is to allocate resources across applications. The Spark is capable enough of running on a large number of clusters.
+* It consists of various types of cluster managers such as Hadoop YARN, Apache Mesos and Standalone Scheduler.
+* Here, the Standalone Scheduler is a standalone spark cluster manager that facilitates to install Spark on an empty set of machines.
+
+### Worker Node
+* The worker node is a slave node
+* Its role is to run the application code in the cluster.
+
+### Executor
+* An executor is a process launched for an application on a worker node.
+* It runs tasks and keeps data in memory or disk storage across them.
+* It read and write data to the external sources.
+* Every application contains its executor.
+
+### Task
+* A unit of work that will be sent to one executor. 
+
+Let's understand the Spark architecture.
 4. What is RDD ?
 5. How Spark achieves Fault tolorance ?
 6. What is Transformation & Action in Spark ?
