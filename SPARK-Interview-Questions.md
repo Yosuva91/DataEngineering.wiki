@@ -139,7 +139,42 @@ In summary, narrow transformations are operations where each input partition is 
 
 ***
 
-8. What is difference between DAG & LINEAGE ?
+### 8. What is difference between DAG & LINEAGE ?
+
+**RDD Lineage**
+
+— RDD lineage refers to the logical sequence of transformations that were applied to create an RDD from its source data or other RDDs.
+
+— It represents the history of how data is derived and transformed, step by step, from its original form to the current RDD.
+
+— RDD lineage is used for fault tolerance. When a node fails, Spark can reconstruct lost partitions by reapplying the transformations specified in the lineage.
+
+— Lineage information is recorded for each RDD, which enables Spark to recompute lost data efficiently without needing to store the entire dataset.
+
+— RDD lineage ensures that lost data can be recovered by re-executing only the necessary transformations.
+
+**Spark DAG (Directed Acyclic Graph)**
+
+— A Spark DAG is a directed acyclic graph that represents the logical execution plan of a Spark application.
+
+— It is a higher-level abstraction that encompasses the entire sequence of transformations and actions applied to RDDs.
+
+— The DAG includes stages, which group together transformations that can be executed together in a single pass (e.g., map and filter in the same stage).
+
+— Stages are further divided into tasks, which are individual units of work that can be executed in parallel by Spark’s executors.
+
+— Spark DAG optimization involves analyzing the dependencies between transformations and optimizing the execution plan to minimize data shuffling and improve performance.
+
+— When multiple transformations are applied to an RDD the resulting logical plan is formed. This lineage captures the sequence of transformations applied to the original data. When an Action operation is encountered the logical plan is submitted to the Catalyst Optimizer for further optimization and execution planning.
+ 
+ Logical Plan --> Catalyst Optimizer --> DAG Schedular --> Physical Plan(DAG)
+ 
+— The Catalyst Optimizer in Spark applies its inherent algorithms to produce the finalized plan, which is then handed over to the DAG Scheduler. The role of the DAG Scheduler is to generate the Physical Plan in the form of a Directed Acyclic Graph (DAG) splitting the execution process into stages.
+
+— DAG is very helpful in execution point of view and also tells us stage dependencies over each other.
+
+***
+
 9. What is Partition and how Spark partitions the Data ?
 10. What is Spark Core ?
 11. What is Spark Driver or Driver Program ?
