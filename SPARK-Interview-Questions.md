@@ -93,8 +93,52 @@ Future Reference:
 
 ***
 
-6. What is Transformation & Action in Spark ?
-7. Diff b/w Narrow & Wide Transformation ?
+### 6. What is Transformation & Action in Spark ?
+
+In Apache Spark, transformations and actions are operations that work with RDDs (resilient distributed datasets):
+
+**Transformations**
+Define the logical execution plan for data flow and create new datasets from existing ones. Transformations are lazy, meaning they don't execute until an action is called on the RDD. Examples of transformations include filter, groupBy, and map.
+
+**Actions**
+Trigger the execution of the logical plan and return a value to the driver program. Actions perform computations on the dataset and can either write data to external storage or return results to the driver application. Examples of actions include take, collect, and reduce.
+
+***
+
+### 7. Diff b/w Narrow & Wide Transformation ?
+
+In Apache Spark, transformations are operations that create a new RDD (Resilient Distributed Dataset) from an existing one. There are two types of transformations in Spark: Narrow and Wide.
+
+**Narrow Transformations** are operations where each input partition of an RDD is used to compute only one output partition of the resulting RDD. Narrow transformations are preferred because they allow for more efficient processing, as they can be executed in parallel on individual partitions without the need for shuffling or data movement across the cluster.
+
+Examples of narrow transformations include:
+* map()
+* filter()
+* union()
+* coalesce()
+* repartition()
+
+**Wide Transformations,** on the other hand, are operations where each input partition of an RDD is used to compute multiple output partitions of the resulting RDD. Wide transformations require shuffling or data movement across the cluster to redistribute the data, which can be expensive in terms of performance and network overhead.
+
+Examples of wide transformations include:
+* groupByKey()
+* reduceByKey()
+* join()
+* cogroup()
+* distinct()
+
+In wide transformation (shuffling ) is involved and so the data is written to disk thereby making it a costly and slow transformation .
+
+In a DAG a new stage is created for every wide transformation.
+
+For *optimization* one must reduce usage of wide transformation if possible or at least apply as many narrow transformations before proceeding to wide transformation.
+
+In general, it is recommended to use narrow transformations whenever possible to optimize performance and minimize data movement across the cluster. However, there are cases where wide transformations are necessary to achieve the desired computation, such as aggregations or joins that require combining data across multiple partitions.
+
+In summary, narrow transformations are operations where each input partition is used to compute one output partition, while wide transformations are operations where each input partition is used to compute multiple output partitions. Narrow transformations are preferred because they are more efficient and require less data movement across the cluster, but there are cases where wide transformations are necessary for certain types of computations.
+
+***
+
 8. What is difference between DAG & LINEAGE ?
 9. What is Partition and how Spark partitions the Data ?
 10. What is Spark Core ?
